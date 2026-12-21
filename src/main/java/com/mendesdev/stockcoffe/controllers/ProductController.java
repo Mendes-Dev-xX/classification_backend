@@ -2,6 +2,7 @@ package com.mendesdev.stockcoffe.controllers;
 
 import com.mendesdev.stockcoffe.dtos.ProductRequest;
 import com.mendesdev.stockcoffe.dtos.ProductResponse;
+import com.mendesdev.stockcoffe.dtos.MovementResponse;
 import com.mendesdev.stockcoffe.services.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -34,5 +35,10 @@ public class ProductController {
     @PostMapping("/sub")
     public ProductResponse subProduct(@RequestBody ProductRequest request){
         return productService.subProduct(request);
+    }
+
+    @GetMapping("/movements/outgoing")
+    public List<MovementResponse> listOutgoingMovements() {
+        return productService.listOutgoingMovements();
     }
 }
