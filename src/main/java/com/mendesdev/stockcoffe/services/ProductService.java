@@ -8,8 +8,10 @@ import com.mendesdev.stockcoffe.models.StockMovement;
 import com.mendesdev.stockcoffe.repositories.ProductRepository;
 import com.mendesdev.stockcoffe.repositories.StockMovementRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -66,14 +68,23 @@ public class ProductService {
     @Transactional
     public ProductResponse subProduct(ProductRequest request){
         Product product = productRepository.findById(request.getId())
-                .orElseThrow(() -> new RuntimeException("Product not found!"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Produto não encontrado."));
 
         if (request.getPersonName() == null || request.getPersonName().isBlank()) {
-            throw new RuntimeException("Person name is required for stock removal!");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Informe quem está retirando o produto.");
         }
 
-        if( product.getQuantity() < request.getQuantity() || request.getQuantity() <= 0 ){
-            throw new RuntimeException("Quantity invalid or you dont have stock!");
+        if (request.getQuantity() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "A quantidade deve ser maior que zero.");
+        }
+
+        if (product.getQuantity() < request.getQuantity()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Estoque insuficiente. Disponível: " + product.getQuantity() + ".");
         }
 
         product.setQuantity(product.getQuantity() - request.getQuantity());
